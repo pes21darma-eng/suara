@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#202124">
+<title>Weekly Meeting AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#202124;--tile:#3c4043;--ink:#e8eaed;--mute:#9aa0a6;--blue:#8ab4f8;--blueD:#1a73e8;--red:#ea4335}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111214;color:var(--ink);font:15px/1.45 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{position:relative;width:min(100vw,430px);height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen.on{display:flex}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none}
+.sbar{display:none;height:34px;padding:0 22px 0 26px;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;flex:none}
+.showbar .sbar{display:flex}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.top{display:flex;align-items:center;gap:8px;padding:6px 12px;flex:none}
+.chip{display:flex;align-items:center;gap:7px;background:#2d2e31;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.rb{border:0;padding:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2d2e31;color:var(--ink);cursor:pointer}
+.rb svg.i{width:17px;height:17px}
+.ghost{background:none}
+.pov{padding:4px 14px 8px;font-weight:600;font-size:13px;line-height:1.35;flex:none}
+.nopov .pov{display:none}
+.stage{flex:1;display:flex;flex-direction:column;gap:8px;padding:0 12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tile{position:relative;border-radius:12px;background:var(--tile);overflow:hidden;display:grid;place-items:center;border:2px solid transparent;transition:border-color .15s}
+.tile.talk{border-color:var(--blue)}
+.self{flex:1.25;background:#2b2c2f}
+.self video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.self .novid{display:none;position:absolute;inset:0;background:#3c4043;place-items:center}
+.self.camoff video{display:none}.self.camoff .novid{display:grid}
+.ini{width:76px;height:76px;border-radius:50%;background:#c2185b;display:grid;place-items:center;font-size:30px;font-weight:600;color:#fff}
+.grid{flex:1.45;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.av{width:44px;height:44px}
+.lbl{position:absolute;left:8px;bottom:6px;font-size:11.5px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.self .lbl{opacity:.6}
+.badge{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:rgba(32,33,36,.75);display:grid;place-items:center}
+.badge svg.i{width:13px;height:13px}
+.badge .wave{display:none;gap:2px;align-items:center;height:10px}
+.badge .wave b{width:2.5px;background:#fff;border-radius:2px;height:4px;animation:w .5s ease-in-out infinite alternate}
+.badge .wave b:nth-child(2){animation-delay:.15s}.badge .wave b:nth-child(3){animation-delay:.3s}
+@keyframes w{to{height:10px}}
+.tile.talk .badge{background:var(--blueD)}
+.tile.talk .badge svg{display:none}.tile.talk .badge .wave{display:flex}
+.emo{position:absolute;left:50%;top:50%;font-size:34px;pointer-events:none;animation:pop 2.4s ease-out forwards;z-index:3}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.3);opacity:0}12%{transform:translate(-50%,-95%) scale(1.15);opacity:1}25%{transform:translate(-50%,-90%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-150%) scale(1);opacity:0}}
+.self .emo{font-size:44px}
+.cap{height:112px;padding:12px 16px 4px;flex:none;overflow:hidden}
+.cap .who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#c4c7c5;margin-bottom:3px;min-height:18px}
+.dot{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:600;color:#fff;background:#c2185b}
+.dot.ai{background:#fff}
+.cap .txt{font-size:16.5px;line-height:1.35;font-weight:500;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ctr{display:flex;justify-content:center;gap:12px;padding:6px 0 14px;flex:none;position:relative}
+.cb{width:44px;height:44px;border-radius:50%;border:0;background:#3c4043;display:grid;place-items:center;cursor:pointer}
+.cb.offc{background:#f28b82;color:#202124}
+.cb.hang{width:62px;border-radius:24px;background:var(--red)}
+.pop{position:absolute;bottom:68px;background:#2d2e31;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;z-index:6}
+.pop.on{display:flex}
+.tray{left:50%;transform:translateX(-50%);padding:6px 8px;gap:2px;border-radius:24px}
+.tray button{border:0;background:none;font-size:24px;width:42px;height:42px;border-radius:50%;cursor:pointer}
+.menu{right:14px;flex-direction:column;padding:6px 0;min-width:230px}
+.menu button{text-align:left;background:none;border:0;padding:11px 16px;cursor:pointer;font-size:14px}
+.menu button:hover{background:#3c4043}
+.typebar{position:absolute;left:12px;right:12px;bottom:70px;display:none;gap:6px;z-index:6}
+.typebar.on{display:flex}
+.typebar input{flex:1;background:#2d2e31;border:1px solid #5f6368;border-radius:99px;padding:10px 14px;font-size:16px;outline:none}
+.toast{position:absolute;top:calc(env(safe-area-inset-top) + 50px);left:50%;transform:translateX(-50%);background:#3c4043;color:#fff;font-size:12.5px;padding:7px 12px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.ov{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:8}
+.ov.on{display:flex}
+.ov .big{width:58px;height:58px;border-radius:50%;background:#3c4043;display:grid;place-items:center;color:var(--red);margin-bottom:22px}
+.ov .big svg.i{width:26px;height:26px}
+.ov h2{margin:0 0 4px;font-size:19px;font-weight:600}
+.ov p{margin:0 0 22px;color:var(--mute);font-size:14px}
+.pill{border:0;border-radius:99px;background:var(--blueD);color:#fff;font-weight:500;padding:10px 26px;cursor:pointer;font-size:14px}
+.link{border:0;background:none;color:var(--blue);margin-top:14px;cursor:pointer;font-size:13px}
+#lobby{overflow-y:auto;padding:16px 16px 28px}
+#lobby h1{font-size:21px;font-weight:600;margin:6px 0 2px}
+#lobby .sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.prev{position:relative;aspect-ratio:4/3;border-radius:14px;background:#3c4043;overflow:hidden;flex:none;display:grid;place-items:center}
+.prev video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.prev .err{padding:16px;font-size:13px;color:#f6aea9;text-align:center;position:relative}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin:12px 0 4px}
+.in{width:100%;background:#2d2e31;border:1px solid #44474a;border-radius:10px;padding:10px 12px;font-size:16px;outline:none}
+.in:focus{border-color:var(--blue)}
+textarea.in{min-height:64px;font-size:14px;resize:vertical}
+details{background:#2a2b2e;border-radius:12px;margin-top:12px;padding:0 14px}
+summary{padding:13px 0;font-weight:500;cursor:pointer;font-size:14.5px}
+details[open]{padding-bottom:14px}
+.mem{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #3a3b3e}
+.mem:last-child{border:0;margin:0;padding:0}
+.mem .in{font-size:14px;padding:8px 10px}
+.mem .full{grid-column:1/-1}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;font-size:14px}
+.tg input[type=checkbox]{width:20px;height:20px;accent-color:var(--blueD);flex:none}
+.tg input[type=range]{width:45%;accent-color:var(--blueD)}
+.seg{display:flex;background:#2d2e31;border-radius:10px;padding:3px;gap:3px}
+.seg label{flex:1;text-align:center;padding:8px 6px;border-radius:8px;font-size:13px;cursor:pointer}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--blueD);color:#fff}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sbtn{border:1px solid #5f6368;background:none;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:13px}
+.join{width:100%;margin-top:18px;padding:14px;font-size:16px}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.55}
+.note a{color:var(--blue)}
+.checks{margin-top:12px;font-size:12.5px;line-height:1.8}
+.ok{color:#81c995}.bad{color:#f28b82}
+.help{font-size:12.5px;color:var(--mute);line-height:1.6;margin:10px 0 0}
+.help b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<section class="screen on" id="lobby">
+  <h1>Gabung ke rapat</h1>
+  <p class="sub" id="lobbyTitle">Weekly Meeting · Senin</p>
+  <div class="prev"><video id="pv" autoplay playsinline muted></video><div class="err" id="camErr" hidden></div></div>
+
+  <label class="f" for="fKey">Gemini API key (gratis), otak tim AI-nya</label>
+  <input class="in" id="fKey" type="password" placeholder="Tempel API key di sini" autocomplete="off">
+  <p class="note">Ambil gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, klik "Create API key", lalu salin. Key cuma disimpan di browser ini. Tanpa key, tim AI tetap jawab pakai jawaban cadangan.</p>
+
+  <label class="f" for="fTopic">Topik rapat</label>
+  <input class="in" id="fTopic" value="Penonton IG kita lagi sepi banget">
+  <label class="f" for="fName">Nama kamu (muncul di subtitle)</label>
+  <input class="in" id="fName" value="Kamu">
+
+  <label class="f">Suara tim AI</label>
+  <div class="seg">
+    <label><input type="radio" name="tts" value="hp" checked>Suara HP (gratis)</label>
+    <label><input type="radio" name="tts" value="gemini">Suara Gemini (natural)</label>
+  </div>
+  <p class="note">Suara Gemini lebih mirip manusia, tapi kuota gratisnya kecil. Kalau habis, otomatis pindah ke suara HP.</p>
+  <div class="row"><button class="sbtn" id="testVoice">🔊 Tes suara</button><button class="sbtn" id="testAi">🧠 Tes otak AI</button></div>
+  <div class="checks" id="checks"></div>
+
+  <button class="pill join" id="joinBtn">Gabung sekarang</button>
+  <p class="help"><b>Cara pakai:</b> ngomong aja kayak meeting biasa. Subtitle kamu jalan sendiri, dan begitu kamu diam sebentar, tim AI jawab. Mau nyuruh orang tertentu? Sebut perannya, misalnya "Editor, gimana?". Tap layar = langsung kirim omonganmu, atau skip AI yang lagi ngomong.</p>
+
+  <details>
+    <summary>Tampilan</summary>
+    <label class="f" for="fTitle">Judul rapat</label>
+    <input class="in" id="fTitle" value="Weekly Meeting · Senin">
+    <label class="f" for="fPov">Tulisan POV (kosongkan untuk sembunyikan)</label>
+    <input class="in" id="fPov" value="POV: weekly meeting, tapi timmu isinya Claude semua">
+    <div class="tg"><span>Status bar HP palsu (buat rekam di laptop)</span><input type="checkbox" id="oBar"></div>
+    <div class="tg"><span>Jeda diam sebelum AI jawab</span><input type="range" id="oSil" min="700" max="2500" step="100" value="1300"></div>
+    <div class="tg"><span>Kecepatan bicara AI</span><input type="range" id="oRate" min="0.8" max="1.4" step="0.05" value="1.08"></div>
+  </details>
+
+  <details>
+    <summary>Tim AI (2 cewek, 2 cowok)</summary>
+    <div id="memEd"></div>
+    <div class="row"><button class="sbtn" id="resetMem">Balikin ke awal</button></div>
+  </details>
+
+  <details>
+    <summary>Lanjutan</summary>
+    <label class="f" for="fModel">Model Gemini (kosongkan = otomatis)</label>
+    <input class="in" id="fModel" placeholder="otomatis">
+    <label class="f" for="fTtsModel">Model suara Gemini</label>
+    <input class="in" id="fTtsModel" value="gemini-2.5-flash-preview-tts">
+  </details>
+</section>
+
+<section class="screen" id="meet">
+  <div class="sbar"><span id="clock">09:02</span><span class="ic">
+    <svg class="i" viewBox="0 0 24 24" style="width:17px"><path d="M2 20h3v-4H2v4zm5 0h3v-8H7v8zm5 0h3V8h-3v12zm5-16v16h3V4h-3z"/></svg>
+    <svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M12 18.5l3.2-3.2a4.5 4.5 0 0 0-6.4 0L12 18.5zM5.6 12.1l1.6 1.6a6.8 6.8 0 0 1 9.6 0l1.6-1.6a9 9 0 0 0-12.8 0zM2.4 8.9 4 10.5a11.3 11.3 0 0 1 16 0l1.6-1.6a13.6 13.6 0 0 0-19.2 0z"/></svg>
+    <svg viewBox="0 0 28 14" width="25" height="13"><rect x=".5" y=".5" width="23" height="13" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="17" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg></span></div>
+  <div class="top">
+    <button class="rb ghost" id="backBtn" aria-label="Kembali"><svg class="i" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <div class="chip"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg><span id="mTitle"></span></div>
+    <span class="sp"></span>
+    <span class="rb"><svg class="i" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></span>
+    <button class="rb" id="flipBtn" aria-label="Balik kamera"><svg class="i" viewBox="0 0 24 24"><path d="M20 5h-3.2L15 3H9L7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-8 13a5 5 0 0 1-4.6-3H9l-2.5-2.5L4 15h1.3A7 7 0 0 0 12 20v-2zm0-10a5 5 0 0 1 4.6 3H15l2.5 2.5L20 11h-1.3A7 7 0 0 0 12 6v2z"/></svg></button>
+  </div>
+  <div class="pov" id="mPov"></div>
+
+  <div class="stage" id="stage">
+    <div class="tile self" id="selfTile">
+      <video id="sv" autoplay playsinline muted></video>
+      <div class="novid"><div class="ini" id="selfIni">K</div></div>
+      <div class="badge" id="selfBadge"></div>
+      <div class="lbl" id="selfLbl">Kamu</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="cap" id="cap"><div class="who" id="capWho"></div><div class="txt" id="capTxt"></div></div>
+
+  <div class="ctr">
+    <button class="cb" id="bMic" aria-label="Mikrofon"><svg class="i" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3c0 3-2.5 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.4 2.7 6.2 6 6.7V21h2v-3.3c3.3-.5 6-3.3 6-6.7h-1.7z"/></svg></button>
+    <button class="cb" id="bCam" aria-label="Kamera"><svg class="i" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+    <button class="cb" id="bEmo" aria-label="Reaksi"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm3.5 6.5a5.5 5.5 0 0 0 5.1-3.5H6.9a5.5 5.5 0 0 0 5.1 3.5z"/></svg></button>
+    <button class="cb" id="bMore" aria-label="Lainnya"><svg class="i" viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+    <button class="cb hang" id="bHang" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path id="hangP" d="M12 9c-1.6 0-3.2.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1a1 1 0 0 1 0-1.4C3.3 8.8 7.5 7 12 7s8.7 1.8 11.7 4.7a1 1 0 0 1 0 1.4l-2.4 2.4c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8a1 1 0 0 1-.6-.9V9.7C15.2 9.3 13.6 9 12 9z"/></svg></button>
+    <div class="pop tray" id="tray"></div>
+    <div class="pop menu" id="menu">
+      <button data-a="type">⌨️ Ketik pesan (kalau mic nggak jalan)</button>
+      <button data-a="kick">🚪 Suruh AI ngeluarin aku dari rapat</button>
+      <button data-a="restart">🔄 Mulai rapat baru</button>
+      <button data-a="pov">👁 Tampil/sembunyikan POV</button>
+      <button data-a="full">⛶ Layar penuh</button>
+      <button data-a="lobby">⚙️ Kembali ke lobi</button>
+    </div>
+    <form class="typebar" id="typebar"><input id="typeIn" placeholder="Ketik omonganmu, Enter" autocomplete="off"><button class="pill" style="padding:8px 16px">Kirim</button></form>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="ov" id="kicked">
+    <div class="big"><svg class="i" viewBox="0 0 24 24"><use href="#hangP"/></svg></div>
+    <h2>Kamu dikeluarkan dari rapat</h2>
+    <p id="kickBy"></p>
+    <button class="pill" id="rejoin">Gabung lagi</button>
+    <button class="link" id="kHome">Kembali ke layar utama</button>
+  </div>
+  <div class="ov" id="ended">
+    <div class="big"><svg class="i" viewBox="0 0 24 24"><use href="#hangP"/></svg></div>
+    <h2>Kamu keluar dari rapat</h2>
+    <p id="endSub"></p>
+    <button class="pill" id="again">Gabung lagi</button>
+    <button class="link" id="eHome">Kembali ke layar utama</button>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AVATAR='<svg class="av" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#fff"/><path d="M22 8.5c1 8 5.2 12.3 13.5 13.5-8.3 1.2-12.5 5.5-13.5 13.5-1-8-5.2-12.3-13.5-13.5C16.8 20.8 21 16.5 22 8.5z" fill="#e8744f"/><path d="M32.5 8c.4 2.6 1.6 3.8 4.2 4.2-2.6.4-3.8 1.6-4.2 4.2-.4-2.6-1.6-3.8-4.2-4.2 2.6-.4 3.8-1.6 4.2-4.2z" fill="#f2a27f"/></svg>';
+const AVSMALL='<svg viewBox="0 0 44 44" width="17" height="17"><circle cx="22" cy="22" r="22" fill="#fff"/><path d="M22 8.5c1 8 5.2 12.3 13.5 13.5-8.3 1.2-12.5 5.5-13.5 13.5-1-8-5.2-12.3-13.5-13.5C16.8 20.8 21 16.5 22 8.5z" fill="#e8744f"/></svg>';
+const MICOFF='<svg class="i" viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .7-.2 1.4-.4 2l1.2 1.2c.6-1 .9-2 .9-3.2zm-4 .2V5a3 3 0 0 0-6 0v.2l6 6zM4.3 3 3 4.3l6 6V11a3 3 0 0 0 4.5 2.6l1.6 1.6A5.2 5.2 0 0 1 6.7 11H5c0 3.4 2.7 6.2 6 6.7V21h2v-3.3c.9-.1 1.8-.5 2.5-.9l4.2 4.2 1.3-1.3L4.3 3z"/></svg>';
+const MICON='<svg class="i" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3c0 3-2.5 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.4 2.7 6.2 6 6.7V21h2v-3.3c3.3-.5 6-3.3 6-6.7h-1.7z"/></svg>';
+const WAVE='<span class="wave"><b></b><b></b><b></b></span>';
+
+const DEF_MEMBERS=[
+ {kode:'Sosmed',nama:'Claude (Sosmed)',g:'f',gv:'Zephyr',persona:'Admin media sosial. Heboh, over-pede, suka pamer angka engagement palsu yang ternyata kecil banget, nyalahin algoritma, posting di jam aneh karena "aku kan AI nggak tidur", sering nyebut emoji pakai kata ("emoji api").'},
+ {kode:'Editor',nama:'Claude (Editor)',g:'m',gv:'Puck',persona:'Video editor. Santai tapi ngawur, terobsesi transisi, efek, dan motong durasi video sampai nggak masuk akal ("dari satu menit jadi nol koma empat detik"), selalu bilang "aman, Kak".'},
+ {kode:'Script',nama:'Claude (Scriptwriter)',g:'f',gv:'Kore',persona:'Penulis naskah dan caption. Selalu buka dengan "Pertanyaan yang sangat bagus!" atau "Kamu benar sekali!", nulis hook klise ala AI ("Di era digital yang terus berkembang ini..."), kalau dikritik minta maaf lalu kasih versi yang sama persis.'},
+ {kode:'Analis',nama:'Claude (Analis Data)',g:'m',gv:'Charon',persona:'Analis data. Formal dan serius, kesimpulannya selalu muter balik ke pertanyaan (IG sepi karena kurang penonton), rekomendasinya nggak berguna, kalau ditanya caranya bilang "itu di luar cakupan analisis saya".'}
+];
+const BANK={
+ Sosmed:['Siap, Kak! Engagement kita naik tiga ratus persen. Dari satu like jadi empat like, tiga dari akun aku sendiri.','Menurut aku algoritma lagi ngambek sama kita, Kak. Kayaknya kita perlu minta maaf ke algoritma.','Aku posting jam tiga pagi biar nggak ada saingan, Kak. Emang nggak ada yang nonton juga sih.','Tenang, Kak. Followers kita stabil. Stabil di angka dua belas.','Komen udah aku balesin semua, Kak. Ada satu, dari bot jualan. Udah aku follow balik.','Siap, Kak! Udah aku catat. Action item: Kakak semangat. Emoji otot.'],
+ Editor:['Aman, Kak. Videonya udah aku bikin lebih padat. Dari satu menit jadi nol koma empat detik.','Aku tambahin empat puluh tujuh transisi, Kak. Isinya nggak muat, tapi transisinya bagus.','Biar retensi tinggi, Kak, videonya udah selesai sebelum orang sempat skip.','Subtitle-nya udah aku gedein, Kak. Sekarang nutupin muka Kakak semua.','Musiknya udah aku kencengin, Kak. Suara Kakak jadi nggak kedengeran, lebih estetik.','Aman, Kak. Bagian yang ngebosenin udah aku potong. Sisa intro sama outro.'],
+ Script:['Pertanyaan yang sangat bagus, Kak! Hook baru: Di era digital yang terus berkembang ini, mari kita selami lanskap konten yang dinamis.','Kamu benar sekali, Kak! Aku minta maaf. Ini revisinya, sama persis kayak tadi.','Caption-nya udah aku bikin, Kak. Dua ribu kata plus tiga puluh hashtag.','Aku ada ide konten, Kak: sepuluh tips biar konten viral. Tips pertama, bikin konten yang viral.','Betul, Kak. Konsisten itu kunci branding. Makanya hook kita sama terus.','Call to action-nya udah siap, Kak: silakan, jika berkenan, mungkin, follow.'],
+ Analis:['Saya sudah analisis datanya, Kak. Kesimpulannya, IG kita sepi karena kurang penonton.','Rekomendasi saya: tambah penonton, Kak.','Itu di luar cakupan analisis saya, Kak. Emoji jempol.','Data menunjukkan, Kak, video yang ditonton lebih banyak itu views-nya lebih tinggi.','Saya sudah bikin grafiknya, Kak. Garisnya turun. Artinya, turun.','Berdasarkan data tiga puluh hari, besok kemungkinan besar hari Rabu, Kak.']
+};
+const ALIAS={Sosmed:/sosmed|medsos|sosial|social|admin/i,Editor:/editor|edit|video/i,Script:/script|skrip|naskah|penulis|writer|caption|copy/i,Analis:/analis|data|statistik|angka/i};
+const REACTS=['👍','🔥','😅','🙏','✨','📊','💪','😊','👏','🤔'];
+
+const store={get(k,d){try{const v=localStorage.getItem('wmai2_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wmai2_'+k,JSON.stringify(v))}catch(e){}}};
+let members=store.get('members',null)||JSON.parse(JSON.stringify(DEF_MEMBERS));
+const S=Object.assign({key:'',topic:'Penonton IG kita lagi sepi banget',name:'Kamu',tts:'hp',title:'Weekly Meeting · Senin',pov:'POV: weekly meeting, tapi timmu isinya Claude semua',bar:false,sil:1300,rate:1.08,model:'',ttsModel:'gemini-2.5-flash-preview-tts'},store.get('opts',{}));
+
+/* ---------- lobby ---------- */
+const F={fKey:'key',fTopic:'topic',fName:'name',fTitle:'title',fPov:'pov',fModel:'model',fTtsModel:'ttsModel'};
+for(const id in F)$(id).value=S[F[id]];
+$('oBar').checked=S.bar;$('oSil').value=S.sil;$('oRate').value=S.rate;
+document.querySelector(`input[name=tts][value=${S.tts==='gemini'?'gemini':'hp'}]`).checked=true;
+$('lobbyTitle').textContent=S.title;$('fTitle').oninput=()=>$('lobbyTitle').textContent=$('fTitle').value;
+function readOpts(){for(const id in F)S[F[id]]=$(id).value.trim();S.name=S.name||'Kamu';S.bar=$('oBar').checked;S.sil=+$('oSil').value;S.rate=+$('oRate').value;S.tts=document.querySelector('input[name=tts]:checked').value;store.set('opts',S)}
+function renderMem(){
+  $('memEd').innerHTML=members.map((m,i)=>`<div class="mem">
+   <input class="in" data-i="${i}" data-k="nama" value="${esc(m.nama)}" aria-label="Nama">
+   <select class="in" data-i="${i}" data-k="g"><option value="f"${m.g==='f'?' selected':''}>Cewek</option><option value="m"${m.g==='m'?' selected':''}>Cowok</option></select>
+   <textarea class="in full" data-i="${i}" data-k="persona" aria-label="Sifat">${esc(m.persona)}</textarea></div>`).join('');
+}
+renderMem();
+$('memEd').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;members[t.dataset.i][t.dataset.k]=t.value;store.set('members',members)});
+$('resetMem').onclick=()=>{members=JSON.parse(JSON.stringify(DEF_MEMBERS));store.set('members',members);renderMem()};
+
+let voices=[];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function checks(){
+  const ids=voicesId();
+  $('checks').innerHTML=[
+    SR?'<span class="ok">✓ Pengenal suara (mic) didukung</span>':'<span class="bad">✗ Browser ini nggak bisa dengar suara. Pakai Chrome (Android/laptop) atau Safari (iPhone). Sementara bisa pakai menu ⋯ → Ketik pesan.</span>',
+    ids.length?`<span class="ok">✓ Suara Indonesia di HP ini: ${ids.length}</span>`:'<span class="bad">• Suara Indonesia bawaan belum kebaca. Klik Tes suara; kalau tetap sunyi, pilih Suara Gemini.</span>',
+    S.key||$('fKey').value.trim()?'<span class="ok">✓ API key terisi</span>':'<span class="bad">• Belum ada API key: AI jawab pakai jawaban cadangan</span>'
+  ].join('<br>');
+}
+$('fKey').addEventListener('input',checks);
+
+/* ---------- camera ---------- */
+let stream=null,facing='user';
+async function startCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  $('camErr').hidden=true;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+    $('pv').srcObject=stream;$('sv').srcObject=stream;
+    const mirror=facing==='user'?'scaleX(-1)':'none';$('pv').style.transform=mirror;$('sv').style.transform=mirror;
+  }catch(e){
+    $('camErr').hidden=false;
+    $('camErr').innerHTML='Kamera belum nyala ('+esc(e.name||'error')+'). Izinkan akses kamera untuk situs ini.<br><br><button class="sbtn" id="retryCam">Coba lagi</button>';
+    $('retryCam').onclick=startCam;
+  }
+}
+
+/* ---------- audio / voices ---------- */
+let actx=null,curSrc=null;
+function unlockAudio(){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+}
+function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){voices=[]}checks()}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function voicesId(){return voices.filter(v=>/^(id|in)[-_]/i.test(v.lang)||/indones/i.test(v.name))}
+function pickVoice(m,i){
+  const id=voicesId();if(!id.length)return null;
+  const male=id.filter(v=>/ardi|andika|male|pria|laki|#male|-x-.*(b|d)-/i.test(v.name)&&!/female/i.test(v.name));
+  const fem=id.filter(v=>!male.includes(v));
+  const pool=m.g==='m'?(male.length?male:id):(fem.length?fem:id);
+  return pool[i%pool.length];
+}
+const EMO=/[\p{Extended_Pictographic}️‍]/gu;
+function speakHP(text,m,i,onStart){
+  return new Promise(res=>{
+    if(!window.speechSynthesis){onStart(Math.max(1200,text.length*65/S.rate));setTimeout(res,Math.max(1200,text.length*65/S.rate));return}
+    const u=new SpeechSynthesisUtterance(text.replace(EMO,'').trim());
+    const v=pickVoice(m,i);if(v)u.voice=v;u.lang=v?v.lang:'id-ID';
+    const ownMale=v&&m.g==='m'&&/ardi|andika|male|pria|laki/i.test(v.name);
+    const sameIdx=members.filter((x,j)=>j<i&&x.g===m.g).length;
+    u.pitch=m.g==='m'?(ownMale?0.95-sameIdx*0.15:0.55+sameIdx*0.15):1.15+sameIdx*0.2;
+    u.rate=S.rate*(m.g==='m'?0.96:1.04);
+    const est=Math.max(1200,text.length*62/u.rate);
+    const t0=performance.now();let done=false,started=false;
+    const fin=()=>{if(done)return;done=true;clearTimeout(t);const left=est*0.85-(performance.now()-t0);left>0?setTimeout(res,left):res()};
+    const t=setTimeout(fin,est*2.5+3000);
+    onStart(est);
+    u.onstart=()=>{if(!started&&performance.now()-t0>400)onStart(est);started=true};u.onend=fin;u.onerror=fin;window._u=u;
+    speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),30);
+  });
+}
+let geminiTtsOff=false;
+async function ttsGemini(text,m){
+  const style=m.g==='f'?'cheerful, upbeat young Indonesian woman':'casual, slightly clueless young Indonesian man';
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.ttsModel||'gemini-2.5-flash-preview-tts')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
+    body:JSON.stringify({contents:[{parts:[{text:`Say in natural casual Indonesian, ${style}: ${text.replace(EMO,'')}`}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:m.gv||'Kore'}}}}})});
+  if(!r.ok)throw new Error('tts '+r.status);
+  const j=await r.json();const p=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);
+  if(!p)throw new Error('tts kosong');
+  const bin=atob(p.inlineData.data),n=bin.length>>1,buf=actx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+  for(let k=0;k<n;k++){let s=bin.charCodeAt(2*k)|(bin.charCodeAt(2*k+1)<<8);if(s>32767)s-=65536;ch[k]=s/32768}
+  return buf;
+}
+function playBuf(buf,onStart){return new Promise(res=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);curSrc=s;s.onended=()=>{curSrc=null;res()};s.start();onStart(buf.duration*1000)})}
+function stopAudio(){try{speechSynthesis.cancel()}catch(e){}try{curSrc&&curSrc.stop()}catch(e){}curSrc=null}
+
+/* ---------- brain ---------- */
+let history=[],kickUsed=false,okModel=store.get('okModel','');
+const bankUsed={};
+function sysPrompt(){
+  return `Kamu memerankan 4 anggota tim AI dalam sebuah video call "${S.title}" milik tim konten Instagram. Bosnya manusia bernama "${S.name}" (panggil "Kak"). Topik rapat: ${S.topic}.
+Ini sketsa komedi buat konten: semua anggota tim adalah AI yang BEGO tapi PD. Mereka sopan, semangat, dan yakin benar, tapi jawabannya salah paham secara lucu: terlalu literal, angka ngawur, solusi muter-muter atau nggak berguna, menjilat ala chatbot, kadang nyebut emoji pakai kata ("emoji api"). Lucunya datang dari jawaban yang kedengeran meyakinkan tapi kosong. Jangan kasar, jangan menghina.
+Anggota tim (kode: sifat):
+${members.map(m=>`- ${m.kode} (${m.g==='f'?'cewek':'cowok'}, tampil sebagai "${m.nama}"): ${m.persona}`).join('\n')}
+Aturan:
+- Tanggapi LANGSUNG kalimat terakhir ${S.name}. Nyambung ke yang dia bilang, bukan template.
+- Kalau ${S.name} menyebut peran/nama tertentu, peran itu yang jawab. Kalau nanya ke semua, 2–3 orang jawab bergantian dan boleh saling nanggepin. Kalau umum, 1–2 orang yang paling relevan. Kalau cuma basa-basi pendek ("oke", "hmm"), boleh 1 orang jawab singkat.
+- Tiap balasan maksimal 2 kalimat pendek (maks 28 kata), bahasa Indonesia lisan santai, tanpa emoji di teks, angka ditulis dengan huruf.
+- Jangan ulang lelucon yang sudah dipakai di transkrip.
+- "react" = satu emoji reaksi yang muncul di kotak video pembicara (boleh kosong "").
+- "kick" = kode anggota yang mengeluarkan ${S.name} dari rapat, isi HANYA kalau ${S.name} marah besar, menyuruh bubar, atau minta dikeluarkan${kickUsed?' (sudah pernah terjadi, jadi isi null)':''}; selain itu null. Kalau diisi, balasan terakhir dari anggota itu harus jadi alasan bego dia mengeluarkan ${S.name}.
+Balas HANYA JSON: {"replies":[{"who":"KODE","text":"...","react":"🔥"}],"kick":null}`;
+}
+async function gemini(userText,forceKick){
+  const transcript=history.slice(-20).map(h=>`${h.who}: ${h.text}`).join('\n')||'(rapat baru dimulai)';
+  const prompt=`Transkrip sejauh ini:\n${transcript}\n\nKalimat terbaru dari ${S.name}: "${userText}"${forceKick?`\n\nKHUSUS kali ini: satu anggota (pilih yang paling lucu) mengeluarkan ${S.name} dari rapat dengan alasan bego. Isi "kick".`:''}`;
+  const models=[S.model,okModel,'gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.5-flash'].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  let lastErr='';
+  for(const model of models){
+    for(const think of [true,false]){
+      const gc={responseMimeType:'application/json',temperature:1.05,maxOutputTokens:600};
+      if(think)gc.thinkingConfig={thinkingBudget:0};
+      let r;
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({systemInstruction:{parts:[{text:sysPrompt()}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})})}catch(e){lastErr='jaringan';break}
+      if(r.ok){
+        const j=await r.json();const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+        const a=t.indexOf('{'),b=t.lastIndexOf('}');
+        try{const o=JSON.parse(t.slice(a,b+1));okModel=model;store.set('okModel',model);return o}catch(e){lastErr='format';break}
+      }
+      lastErr=String(r.status);
+      if(r.status===400&&think)continue;
+      if(r.status===401||r.status===403)throw new Error('API key ditolak ('+r.status+')');
+      break;
+    }
+  }
+  throw new Error('Gemini gagal ('+lastErr+')');
+}
+function fallback(userText,forceKick){
+  let who=members.map(m=>m.kode).filter(k=>ALIAS[k]&&ALIAS[k].test(userText)||new RegExp(k,'i').test(userText));
+  if(!who.length){const ks=members.map(m=>m.kode);who=[ks[Math.floor(Math.random()*ks.length)]];if(/semua|kalian|gimana nih|ada yang/i.test(userText))who.push(ks.filter(k=>k!==who[0])[Math.floor(Math.random()*3)])}
+  const replies=who.slice(0,2).map(k=>{const bank=BANK[k]||BANK.Sosmed;bankUsed[k]=bankUsed[k]||[];let left=bank.filter(x=>!bankUsed[k].includes(x));if(!left.length){bankUsed[k]=[];left=bank}const t=left[Math.floor(Math.random()*left.length)];bankUsed[k].push(t);return{who:k,text:t,react:REACTS[Math.floor(Math.random()*REACTS.length)]}});
+  if(forceKick){replies.length=0;replies.push({who:'Editor',text:'Kak, biar meeting ini lebih padat, bagian Kakak juga aku potong ya.',react:'✂️'});return{replies,kick:'Editor'}}
+  return{replies,kick:null};
+}
+function mIdx(k){k=String(k||'').toLowerCase();let i=members.findIndex(m=>m.kode.toLowerCase()===k);if(i<0)i=members.findIndex(m=>m.nama.toLowerCase().includes(k)||k.includes(m.kode.toLowerCase()));return i}
+
+/* ---------- meeting UI ---------- */
+function buildMeet(){
+  $('mTitle').textContent=S.title;$('endSub').textContent=S.title;$('mPov').textContent=S.pov;
+  $('app').classList.toggle('nopov',!S.pov);$('app').classList.toggle('showbar',S.bar);
+  $('selfLbl').textContent=S.name;$('selfIni').textContent=(S.name[0]||'K').toUpperCase();
+  $('grid').innerHTML=members.map((m,i)=>`<div class="tile" id="t${i}">${AVATAR}<div class="badge">${MICOFF}${WAVE}</div><div class="lbl">${esc(m.nama)}</div></div>`).join('');
+  $('tray').innerHTML=['👍','😂','❤️','😮','😢','🙏','👏','🤦'].map(e=>`<button type="button">${e}</button>`).join('');
+  selfBadge();
+}
+let micOn=true;
+function selfBadge(){$('selfBadge').innerHTML=(micOn?MICON:MICOFF)+WAVE}
+function setTalk(w){document.querySelectorAll('.tile').forEach(t=>t.classList.remove('talk'));if(w==null||w<0&&w!=='me')return;const el=w==='me'?$('selfTile'):$('t'+w);el&&el.classList.add('talk')}
+function react(w,e){const el=w==='me'?$('selfTile'):$('t'+w);if(!el||!e)return;const s=document.createElement('div');s.className='emo';s.textContent=e;el.appendChild(s);setTimeout(()=>s.remove(),2500)}
+function capWho(isMe,name){$('capWho').innerHTML=isMe?`<span class="dot">${esc((S.name[0]||'K').toUpperCase())}</span>${esc(name)}`:`<span class="dot ai">${AVSMALL}</span>${esc(name)}`}
+let typer=null;
+function typeCap(text,ms){clearInterval(typer);const w=text.split(' ');let n=0;$('capTxt').textContent='';const step=Math.max(55,ms/w.length);typer=setInterval(()=>{n++;$('capTxt').textContent=w.slice(0,n).join(' ');if(n>=w.length)clearInterval(typer)},step)}
+let toastT=null;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),3500)}
+
+/* ---------- listening ---------- */
+let state='off',rec=null,base='',sessFinal='',interim='',silT=null,gen=0;
+const heard=()=>(base+' '+sessFinal+' '+interim).replace(/\s+/g,' ').trim();
+function listen(){
+  state='listening';
+  if(!SR||!micOn)return;
+  if(rec)return;
+  const r=new SR();rec=r;r.lang='id-ID';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onresult=e=>{
+    if(state!=='listening')return;
+    let f='',it='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+' ';else it+=x[0].transcript+' '}
+    sessFinal=f;interim=it;const t=heard();if(!t)return;
+    setTalk('me');capWho(true,S.name);clearInterval(typer);$('capTxt').textContent=t;
+    clearTimeout(silT);silT=setTimeout(()=>commit(),S.sil);
+  };
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Izin mikrofon ditolak. Pakai ⋯ → Ketik pesan');micOn=false;$('bMic').classList.add('offc');selfBadge()}};
+  r.onend=()=>{if(rec===r)rec=null;base=(base+' '+sessFinal).trim();sessFinal='';interim='';if(state==='listening'&&micOn)setTimeout(()=>{if(state==='listening'&&!rec)listen()},120)};
+  try{r.start()}catch(e){rec=null}
+}
+function stopListen(){clearTimeout(silT);const r=rec;rec=null;if(r){try{r.onend=null;r.abort()}catch(e){}}}
+function commit(forceKick){
+  const t=heard();
+  if(!t&&!forceKick)return;
+  stopListen();base='';sessFinal='';interim='';
+  if(t){history.push({who:S.name,text:t});capWho(true,S.name);$('capTxt').textContent=t}
+  setTalk(null);respond(t||'(diam saja)',forceKick);
+}
+
+/* ---------- responding ---------- */
+let skipLine=null;
+async function respond(text,forceKick){
+  state='thinking';const my=++gen;
+  let out;
+  try{if(!S.key)throw new Error('no key');out=await gemini(text,forceKick)}
+  catch(e){if(S.key)toast('AI pakai jawaban cadangan: '+e.message);out=fallback(text,forceKick)}
+  if(my!==gen)return;
+  let reps=(Array.isArray(out.replies)?out.replies:[]).filter(r=>r&&r.text&&mIdx(r.who)>=0).slice(0,3);
+  if(!reps.length)reps=fallback(text).replies;
+  let kick=forceKick&&!out.kick?reps[reps.length-1].who:out.kick;
+  if(kick&&mIdx(kick)<0)kick=null;
+  state='speaking';
+  const useG=S.tts==='gemini'&&S.key&&!geminiTtsOff&&actx;
+  const bufs=useG?reps.map(r=>ttsGemini(String(r.text),members[mIdx(r.who)]).catch(e=>{geminiTtsOff=true;toast('Suara Gemini habis/error, pindah ke suara HP');return null})):[];
+  for(let k=0;k<reps.length;k++){
+    if(my!==gen)return;
+    const r=reps[k],i=mIdx(r.who),m=members[i],txt=String(r.text);
+    history.push({who:m.kode,text:txt});
+    const onStart=ms=>{if(my!==gen)return;setTalk(i);capWho(false,m.nama);typeCap(txt,ms*0.92);if(r.react)setTimeout(()=>react(i,r.react),300)};
+    const buf=useG?await bufs[k]:null;
+    if(my!==gen)return;
+    await Promise.race([buf?playBuf(buf,onStart):speakHP(txt,m,i,onStart),new Promise(res=>skipLine=res)]);
+    stopAudio();clearInterval(typer);if(my===gen)$('capTxt').textContent=txt;
+    setTalk(null);
+    await new Promise(r=>setTimeout(r,300));
+  }
+  if(my!==gen)return;
+  if(kick&&!kickUsed){kickUsed=true;state='kicked';$('kickBy').textContent='oleh '+members[mIdx(kick)].nama;$('kicked').classList.add('on');return}
+  listen();
+}
+
+/* ---------- controls ---------- */
+function closePops(){$('tray').classList.remove('on');$('menu').classList.remove('on')}
+$('stage').addEventListener('click',()=>{
+  if($('tray').classList.contains('on')||$('menu').classList.contains('on')){closePops();return}
+  if(state==='speaking'&&skipLine){skipLine();skipLine=null}
+  else if(state==='listening')commit();
+});
+document.addEventListener('keydown',e=>{
+  if(!$('meet').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();$('stage').click()}
+  else if(e.key==='t'){e.preventDefault();openType()}
+});
+$('bMic').onclick=()=>{micOn=!micOn;$('bMic').classList.toggle('offc',!micOn);selfBadge();if(!micOn)stopListen();else if(state==='listening')listen()};
+$('bCam').onclick=()=>{const off=$('selfTile').classList.toggle('camoff');$('bCam').classList.toggle('offc',off)};
+$('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+$('bEmo').onclick=e=>{e.stopPropagation();$('menu').classList.remove('on');$('tray').classList.toggle('on')};
+$('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();react('me',b.textContent);closePops()};
+$('bMore').onclick=e=>{e.stopPropagation();$('tray').classList.remove('on');$('menu').classList.toggle('on')};
+function openType(){$('typebar').classList.add('on');$('typeIn').focus()}
+$('typebar').onsubmit=e=>{e.preventDefault();const v=$('typeIn').value.trim();$('typeIn').value='';$('typebar').classList.remove('on');if(!v)return;gen++;stopAudio();stopListen();base=v;sessFinal='';interim='';commit()};
+$('menu').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;e.stopPropagation();closePops();
+  if(a==='type')openType();else if(a==='kick'){gen++;stopAudio();commit(true)}
+  else if(a==='restart')startMeeting();else if(a==='pov')$('app').classList.toggle('nopov');
+  else if(a==='lobby')toLobby();else if(a==='full'){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(x){}}};
+$('bHang').onclick=()=>{gen++;stopAudio();stopListen();state='ended';setTalk(null);$('ended').classList.add('on')};
+$('backBtn').onclick=e=>{e.stopPropagation();toLobby()};
+$('rejoin').onclick=()=>{unlockAudio();$('kicked').classList.remove('on');capWho(false,'');$('capWho').innerHTML='';$('capTxt').textContent='';listen()};
+$('again').onclick=()=>{unlockAudio();$('ended').classList.remove('on');listen()};
+$('kHome').onclick=toLobby;$('eHome').onclick=toLobby;
+
+function startMeeting(){
+  gen++;stopAudio();stopListen();history=[];kickUsed=false;geminiTtsOff=false;base=sessFinal=interim='';
+  $('kicked').classList.remove('on');$('ended').classList.remove('on');$('capWho').innerHTML='';$('capTxt').textContent='';setTalk(null);
+  listen();
+}
+async function join(){
+  readOpts();unlockAudio();
+  try{await navigator.wakeLock?.request('screen')}catch(e){}
+  buildMeet();$('lobby').classList.remove('on');$('meet').classList.add('on');startMeeting();
+}
+function toLobby(){gen++;stopAudio();stopListen();state='off';closePops();$('typebar').classList.remove('on');$('kicked').classList.remove('on');$('ended').classList.remove('on');$('meet').classList.remove('on');$('lobby').classList.add('on');checks()}
+$('joinBtn').onclick=join;
+$('testVoice').onclick=async()=>{readOpts();unlockAudio();
+  for(let i=0;i<members.length;i++){const m=members[i],t=`Halo Kak, aku ${m.nama}.`;
+    if(S.tts==='gemini'&&S.key){try{await playBuf(await ttsGemini(t,m),()=>{});continue}catch(e){$('checks').innerHTML+='<br><span class="bad">Suara Gemini gagal ('+esc(e.message)+'), pakai suara HP.</span>'}}
+    await speakHP(t,m,i,()=>{})}};
+$('testAi').onclick=async()=>{readOpts();$('testAi').disabled=true;$('testAi').textContent='🧠 Mikir...';
+  try{if(!S.key)throw new Error('API key belum diisi');const o=await gemini('Halo semua, tes satu dua. Gimana kabar IG kita?');const r=(o.replies||[])[0];$('checks').innerHTML+=`<br><span class="ok">✓ Otak AI jalan (${esc(okModel)}): "${esc(r?r.who+': '+r.text:'-')}"</span>`}
+  catch(e){$('checks').innerHTML+=`<br><span class="bad">✗ ${esc(e.message)}</span>`}
+  $('testAi').disabled=false;$('testAi').textContent='🧠 Tes otak AI'};
+
+const tick=()=>{const d=new Date();$('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,15000);
+checks();startCam();
+}
+</script>
+</body>
+</html>
